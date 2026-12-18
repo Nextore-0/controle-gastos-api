@@ -66,7 +66,7 @@ pytest -v
 
 ## Próximos passos sugeridos
 
-1. Adicionar testes com pytest
+1. ~~Testes com pytest~~ ✅
 2. Criar um dashboard simples
 3. Filtro por mês
 4. Gráfico no dashboard com os gastos por categoria
