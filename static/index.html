@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Controle de Gastos</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; }
+    form { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: 1rem; }
+    input, select, button { padding: .5rem; font-size: 1rem; }
+    table { width: 100%; border-collapse: collapse; }
+    td, th { border-bottom: 1px solid #ddd; padding: .5rem; text-align: left; }
+  </style>
+</head>
+<body>
+  <h1>Controle de Gastos</h1>
+  <p>Total: <strong id="total">R$ 0,00</strong></p>
+
+  <form id="form">
+    <input id="description" placeholder="Descrição (ex.: mercado)" required>
+    <select id="category">
+      <option>Moradia</option><option selected>Mercado</option><option>Alimentação</option>
+      <option>Transporte</option><option>Lazer</option><option>Assinaturas</option>
+      <option>Saúde</option><option>Compras</option><option>Contas</option><option>Outros</option>
+    </select>
+    <input id="amount" type="number" step="0.01" min="0.01" placeholder="Valor (ex.: 56)" required>
+    <input id="date" type="date" required>
+    <button type="submit">Adicionar</button>
+  </form>
+
+  <h2>Por categoria</h2>
+  <ul id="by-category"></ul>
+
+  <h2>Gastos</h2>
+  <table>
+    <thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Valor</th><th></th></tr></thead>
+    <tbody id="list"></tbody>
+  </table>
+
+  <script>
+    const fmt = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    document.getElementById('date').valueAsDate = new Date();
+
+    async function load() {
+      const [expenses, summary] = await Promise.all([
+        fetch('/expenses').then(r => r.json()),
+        fetch('/expenses/summary').then(r => r.json()),
+      ]);
+      document.getElementById('total').textContent = fmt(summary.total);
+      document.getElementById('by-category').innerHTML =
+        summary.by_category.map(c => `<li>${c.category}: ${fmt(c.total)}</li>`).join('');
+      document.getElementById('list').innerHTML = expenses.map(e => `
+        <tr><td>${e.date}</td><td>${e.description}</td><td>${e.category}</td>
+        <td>${fmt(e.amount)}</td>
+        <td><button onclick="removeExpense(${e.id})">Excluir</button></td></tr>`).join('');
+    }
+
+    async function removeExpense(id) {
+      await fetch(`/expenses/${id}`, { method: 'DELETE' });
+      load();
+    }
+
+    document.getElementById('form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      await fetch('/expenses', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          description: document.getElementById('description').value,
+          category: document.getElementById('category').value,
+          amount: parseFloat(document.getElementById('amount').value),
+          date: document.getElementById('date').value,
+        }),
+      });
+      e.target.reset();
+      document.getElementById('date').valueAsDate = new Date();
+      load();
+    });
+
+    load();
+  </script>
+</body>
+</html>

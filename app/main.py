@@ -2,11 +2,14 @@
 import datetime
 
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from .database import get_connection, init_db
 
 app = FastAPI(title="Controle de Gastos")
+app.mount("/static", StaticFiles(directory="static"), name="static")
 
 init_db()
 
@@ -20,6 +23,11 @@ class ExpenseIn(BaseModel):
 
 class ExpenseOut(ExpenseIn):
     id: int
+
+
+@app.get("/")
+def dashboard():
+    return FileResponse("static/index.html")
 
 
 @app.get("/expenses", response_model=list[ExpenseOut])

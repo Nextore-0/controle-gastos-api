@@ -33,6 +33,7 @@ pip install -r requirements.txt
 uvicorn app.main:app --reload
 
 # 5. Abrir no navegador
+# Dashboard: http://127.0.0.1:8000/
 # Documentação automática da API: http://127.0.0.1:8000/docs
 ```
 
@@ -44,6 +45,7 @@ uvicorn app.main:app --reload
 | `POST` | `/expenses` | Cria um gasto |
 | `DELETE` | `/expenses/{id}` | Apaga um gasto |
 | `GET` | `/expenses/summary` | Total e total por categoria |
+| `GET` | `/` | Dashboard |
 
 Exemplo de gasto (POST `/expenses`):
 
@@ -67,7 +69,7 @@ pytest -v
 ## Próximos passos sugeridos
 
 1. ~~Testes com pytest~~ ✅
-2. Criar um dashboard simples
+2. ~~Dashboard simples~~ ✅
 3. Filtro por mês
 4. Gráfico no dashboard com os gastos por categoria
 5. Rodar os testes no GitHub Actions a cada push
