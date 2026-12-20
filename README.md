@@ -41,10 +41,10 @@ uvicorn app.main:app --reload
 
 | Método | Rota | O que faz |
 | --- | --- | --- |
-| `GET` | `/expenses` | Lista os gastos |
+| `GET` | `/expenses` | Lista os gastos (aceita `?month=2026-12`) |
 | `POST` | `/expenses` | Cria um gasto |
 | `DELETE` | `/expenses/{id}` | Apaga um gasto |
-| `GET` | `/expenses/summary` | Total e total por categoria |
+| `GET` | `/expenses/summary` | Total e total por categoria (aceita `?month=2026-12`) |
 | `GET` | `/` | Dashboard |
 
 Exemplo de gasto (POST `/expenses`):
@@ -70,7 +70,7 @@ pytest -v
 
 1. ~~Testes com pytest~~ ✅
 2. ~~Dashboard simples~~ ✅
-3. Filtro por mês
+3. ~~Filtro por mês~~ ✅, com seletor de mês no dashboard
 4. Gráfico no dashboard com os gastos por categoria
 5. Rodar os testes no GitHub Actions a cada push
 6. Adicionar edição de gasto (`PUT /expenses/{id}`)

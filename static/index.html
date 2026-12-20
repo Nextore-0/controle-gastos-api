@@ -14,7 +14,8 @@
 </head>
 <body>
   <h1>Controle de Gastos</h1>
-  <p>Total: <strong id="total">R$ 0,00</strong></p>
+  <p><label>Mês: <input id="month" type="month"></label></p>
+  <p>Total do mês: <strong id="total">R$ 0,00</strong></p>
 
   <form id="form">
     <input id="description" placeholder="Descrição (ex.: mercado)" required>
@@ -40,11 +41,15 @@
   <script>
     const fmt = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
     document.getElementById('date').valueAsDate = new Date();
+    document.getElementById('month').value = new Date().toISOString().slice(0, 7);
+    document.getElementById('month').addEventListener('change', load);
 
     async function load() {
+      const month = document.getElementById('month').value;
+      const q = month ? `?month=${month}` : '';
       const [expenses, summary] = await Promise.all([
-        fetch('/expenses').then(r => r.json()),
-        fetch('/expenses/summary').then(r => r.json()),
+        fetch(`/expenses${q}`).then(r => r.json()),
+        fetch(`/expenses/summary${q}`).then(r => r.json()),
       ]);
       document.getElementById('total').textContent = fmt(summary.total);
       document.getElementById('by-category').innerHTML =
@@ -72,8 +77,11 @@
           date: document.getElementById('date').value,
         }),
       });
+      document.getElementById('month').value = document.getElementById('date').value.slice(0, 7);
       e.target.reset();
       document.getElementById('date').valueAsDate = new Date();
+    document.getElementById('month').value = new Date().toISOString().slice(0, 7);
+    document.getElementById('month').addEventListener('change', load);
       load();
     });
 

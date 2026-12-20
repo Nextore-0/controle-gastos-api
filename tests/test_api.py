@@ -51,3 +51,23 @@ def test_rejects_negative_amount(client):
     )
     assert response.status_code == 422
 
+
+def test_filter_by_month(client):
+    client.post("/expenses", json={"description": "mercado", "category": "Mercado", "amount": 56.00, "date": "2026-12-10"})
+    client.post("/expenses", json={"description": "uber", "category": "Transporte", "amount": 20.00, "date": "2026-11-30"})
+    client.post("/expenses", json={"description": "pizza", "category": "Alimentação", "amount": 45.00, "date": "2027-01-01"})
+
+    december = client.get("/expenses", params={"month": "2026-12"}).json()
+    assert [e["description"] for e in december] == ["mercado"]
+
+    summary = client.get("/expenses/summary", params={"month": "2026-12"}).json()
+    assert summary == {"month": "2026-12", "total": 56.00,
+                       "by_category": [{"category": "Mercado", "total": 56.00}]}
+
+    # Sem filtro, continua trazendo tudo (compatibilidade).
+    assert len(client.get("/expenses").json()) == 3
+
+
+def test_rejects_invalid_month(client):
+    assert client.get("/expenses", params={"month": "2026-13"}).status_code == 422
+    assert client.get("/expenses/summary", params={"month": "dezembro"}).status_code == 422
