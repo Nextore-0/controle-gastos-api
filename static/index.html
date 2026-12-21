@@ -10,6 +10,17 @@
     input, select, button { padding: .5rem; font-size: 1rem; }
     table { width: 100%; border-collapse: collapse; }
     td, th { border-bottom: 1px solid #ddd; padding: .5rem; text-align: left; }
+    .chart { display: grid; gap: .6rem; margin: 1rem 0 1.5rem; }
+    .chart-row { display: grid; grid-template-columns: 7.5rem 1fr 8.5rem; gap: .6rem; align-items: center; }
+    .chart-label { overflow-wrap: anywhere; }
+    .chart-track { height: 1.1rem; background: #eee; border-radius: 999px; overflow: hidden; }
+    .chart-bar { height: 100%; min-width: 2px; border-radius: inherit; transition: width .3s ease; }
+    .chart-value { text-align: right; white-space: nowrap; }
+    .chart-empty { color: #666; }
+    @media (max-width: 560px) {
+      .chart-row { grid-template-columns: 1fr auto; }
+      .chart-track { grid-column: 1 / -1; order: 3; }
+    }
   </style>
 </head>
 <body>
@@ -29,8 +40,9 @@
     <button type="submit">Adicionar</button>
   </form>
 
-  <h2>Por categoria</h2>
-  <ul id="by-category"></ul>
+  <h2>Gastos por categoria</h2>
+  <div id="by-category-chart" class="chart" role="img"
+       aria-label="Gráfico de barras com os gastos por categoria"></div>
 
   <h2>Gastos</h2>
   <table>
@@ -40,6 +52,35 @@
 
   <script>
     const fmt = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    const escapeHtml = text => String(text).replace(/[&<>"']/g, char => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+    }[char]));
+    const chartColors = ['#7c3aed', '#2563eb', '#059669', '#d97706', '#dc2626',
+      '#0891b2', '#db2777', '#65a30d', '#4f46e5', '#78716c'];
+
+    function renderCategoryChart(summary) {
+      const chart = document.getElementById('by-category-chart');
+      if (!summary.by_category.length) {
+        chart.innerHTML = '<p class="chart-empty">Nenhum gasto neste mês ainda.</p>';
+        return;
+      }
+
+      // A maior categoria ocupa 100% da barra; as outras são proporcionais a ela.
+      // O percentual ao lado do valor é a fatia da categoria no total do mês.
+      const biggest = Math.max(...summary.by_category.map(c => c.total));
+      chart.innerHTML = summary.by_category.map((c, i) => {
+        const width = biggest ? (c.total / biggest) * 100 : 0;
+        const share = summary.total ? (c.total / summary.total) * 100 : 0;
+        return `
+          <div class="chart-row">
+            <span class="chart-label">${escapeHtml(c.category)}</span>
+            <div class="chart-track">
+              <div class="chart-bar" style="width: ${width}%; background: ${chartColors[i % chartColors.length]}"></div>
+            </div>
+            <span class="chart-value">${fmt(c.total)} · ${share.toFixed(0)}%</span>
+          </div>`;
+      }).join('');
+    }
     document.getElementById('date').valueAsDate = new Date();
     document.getElementById('month').value = new Date().toISOString().slice(0, 7);
     document.getElementById('month').addEventListener('change', load);
@@ -52,10 +93,9 @@
         fetch(`/expenses/summary${q}`).then(r => r.json()),
       ]);
       document.getElementById('total').textContent = fmt(summary.total);
-      document.getElementById('by-category').innerHTML =
-        summary.by_category.map(c => `<li>${c.category}: ${fmt(c.total)}</li>`).join('');
+      renderCategoryChart(summary);
       document.getElementById('list').innerHTML = expenses.map(e => `
-        <tr><td>${e.date}</td><td>${e.description}</td><td>${e.category}</td>
+        <tr><td>${e.date}</td><td>${escapeHtml(e.description)}</td><td>${escapeHtml(e.category)}</td>
         <td>${fmt(e.amount)}</td>
         <td><button onclick="removeExpense(${e.id})">Excluir</button></td></tr>`).join('');
     }
@@ -80,8 +120,6 @@
       document.getElementById('month').value = document.getElementById('date').value.slice(0, 7);
       e.target.reset();
       document.getElementById('date').valueAsDate = new Date();
-    document.getElementById('month').value = new Date().toISOString().slice(0, 7);
-    document.getElementById('month').addEventListener('change', load);
       load();
     });
 

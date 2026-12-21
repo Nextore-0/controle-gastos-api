@@ -71,6 +71,6 @@ pytest -v
 1. ~~Testes com pytest~~ ✅
 2. ~~Dashboard simples~~ ✅
 3. ~~Filtro por mês~~ ✅, com seletor de mês no dashboard
-4. Gráfico no dashboard com os gastos por categoria
+4. ~~Gráfico no dashboard com os gastos por categoria~~ ✅, com barras proporcionais, valor e percentual do mês
 5. Rodar os testes no GitHub Actions a cada push
 6. Adicionar edição de gasto (`PUT /expenses/{id}`)
